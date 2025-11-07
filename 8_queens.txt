@@ -1,0 +1,83 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+const int N = 8; // Fixed 8x8 chessboard
+int solutionCount = 0;
+
+// Function to print the board
+void printBoard(vector<vector<char>> &board) {
+    cout << "\n------ 8 Queens Solution " << solutionCount + 1 << " ------" << endl;
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            cout << board[i][j] << " ";
+        }
+        cout << endl;
+    }
+    cout << "-----------------------------" << endl;
+}
+
+// Check if placing a queen is safe
+bool isSafe(vector<vector<char>> &board, int row, int col) {
+    // Check column (vertically up)
+    for (int i = 0; i < row; i++) {
+        if (board[i][col] == 'Q') return false;
+    }
+
+    // Check left diagonal
+    for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--) {
+        if (board[i][j] == 'Q') return false;
+    }
+
+    // Check right diagonal
+    for (int i = row - 1, j = col + 1; i >= 0 && j < N; i--, j++) {
+        if (board[i][j] == 'Q') return false;
+    }
+
+    return true;
+}
+
+// Recursive backtracking function
+void solve8Queens(vector<vector<char>> &board, int row) {
+    if (row == N) {
+        // All 8 queens placed successfully
+        printBoard(board);
+        solutionCount++;
+        return;
+    }
+
+    for (int col = 0; col < N; col++) {
+        if (isSafe(board, row, col)) {
+            board[row][col] = 'Q';
+            solve8Queens(board, row + 1);
+            board[row][col] = '.'; // backtrack
+        }
+    }
+}
+
+int main() {
+    // Step 1: Create 8x8 board and initialize with '.'
+    vector<vector<char>> board(N, vector<char>(N, '.'));
+
+    // Step 2: Place the first Queen manually (as given in problem)
+    int firstRow, firstCol;
+    cout << "Enter position of first Queen (row and column, 0-7): ";
+    cin >> firstRow >> firstCol;
+
+    if (firstRow < 0 || firstRow >= N || firstCol < 0 || firstCol >= N) {
+        cout << "Invalid position! Please use values between 0 and 7." << endl;
+        return 0;
+    }
+
+    board[firstRow][firstCol] = 'Q';
+
+    // Step 3: Start placing next queens from the next row
+    solve8Queens(board, firstRow + 1);
+
+    if (solutionCount == 0)
+        cout << "No solution found with this first Queen placement!" << endl;
+    else
+        cout << "\nTotal possible solutions = " << solutionCount << endl;
+
+    return 0;
+}

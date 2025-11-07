@@ -1,0 +1,78 @@
+#include <iostream>
+using namespace std;
+
+struct Job {
+    char id;     // Job ID
+    int dead;    // Deadline
+    int profit;  // Profit
+};
+
+// Simple bubble sort (descending by profit)
+void simpleSort(Job arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j].profit < arr[j + 1].profit) {
+                Job temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+/*bool compare(Job a,Job b){
+    return a.profit > b.profit;
+}*/
+
+void jobSchedule(Job arr[], int n) {
+    // Step 1: Sort jobs by profit (descending)
+    simpleSort(arr, n);
+    // sort(arr,arr+n,compare);
+
+    int result[n];  // to store result sequence
+    bool slot[n];   // to keep track of free time slots
+
+    for (int i = 0; i < n; i++)
+        slot[i] = false;
+
+    // Step 2: Schedule jobs
+    for (int i = 0; i < n; i++) {
+        
+        for (int j = min(n, arr[i].dead) - 1; j >= 0; j--) {
+            if (slot[j] == false) {
+                result[j] = i;
+                slot[j] = true;
+                break;
+            }
+        }
+    }
+
+    // Step 3: Print result and total profit
+    cout << "\nMaximum profit job sequence: ";
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        if (slot[i]) {
+            cout << arr[result[i]].id << " ";
+            sum += arr[result[i]].profit;
+        }
+    }
+
+    cout << "\nTotal profit: " << sum << endl;
+}
+
+int main() {
+    int n;
+    cout << "Enter number of jobs: ";
+    cin >> n;
+
+    Job arr[n];
+
+    cout << "Enter job details (ID Deadline Profit):\n";
+    for (int i = 0; i < n; i++) {
+        cout << "Job " << i + 1 << ": ";
+        cin >> arr[i].id >> arr[i].dead >> arr[i].profit;
+    }
+
+    jobSchedule(arr, n);
+    return 0;
+}
